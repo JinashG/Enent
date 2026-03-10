@@ -1,0 +1,123 @@
+<div class="page-content">
+    <!-- Glass Header Section -->
+    <div class="glass-header">
+        <h1 class="page-title" style="margin-bottom: 8px;">Register Complaint</h1>
+        <p style="color: #64748b; font-weight: 500;">Let us know if you have any issues. We're here to help.</p>
+    </div>
+
+    <!-- Complaint Form Card -->
+    <div class="card" *ngIf="!isSuccess" style="max-width: 800px; padding: 40px; border-top: 5px solid #6366f1;">
+
+        <div class="error-message" *ngIf="!activeConsumer"
+            style="display: block; margin-bottom: 20px; text-align: center; color: #dc2626; padding: 10px; background: #fee2e2; border-radius: 8px;">
+            No active consumer connection found. Please link a connection to your profile.
+        </div>
+
+        <form [formGroup]="complaintForm" (ngSubmit)="onSubmit()" *ngIf="activeConsumer">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                <div class="form-group"
+                    [class.error]="complaintForm.get('complaintType')?.invalid && complaintForm.get('complaintType')?.touched">
+                    <label>Complaint Type</label>
+                    <select formControlName="complaintType" class="form-control">
+                        <option value="">Select Type</option>
+                        <option value="billing">Billing Related</option>
+                        <option value="meter">Meter Related</option>
+                        <option value="voltage">Voltage Related</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <div class="error-message"
+                        *ngIf="complaintForm.get('complaintType')?.invalid && complaintForm.get('complaintType')?.touched"
+                        style="display: block;">
+                        Please select a complaint type.
+                    </div>
+                </div>
+                <div class="form-group"
+                    [class.error]="complaintForm.get('category')?.invalid && complaintForm.get('category')?.touched">
+                    <label>Category</label>
+                    <select formControlName="category" class="form-control">
+                        <option value="">Select Category</option>
+                        <option *ngFor="let cat of availableCategories" [value]="cat">{{ cat }}</option>
+                    </select>
+                    <div class="error-message"
+                        *ngIf="complaintForm.get('category')?.invalid && complaintForm.get('category')?.touched"
+                        style="display: block;">
+                        Please select a category.
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                <div class="form-group">
+                    <label>Consumer Number</label>
+                    <input type="text" formControlName="consumerNo" class="form-control"
+                        style="background: #f8fafc; color: #64748b; font-weight: 700;">
+                </div>
+                <div class="form-group"
+                    [class.error]="complaintForm.get('contactPerson')?.invalid && complaintForm.get('contactPerson')?.touched">
+                    <label>Contact Name</label>
+                    <input type="text" formControlName="contactPerson" class="form-control">
+                    <div class="error-message"
+                        *ngIf="complaintForm.get('contactPerson')?.invalid && complaintForm.get('contactPerson')?.touched"
+                        style="display: block;">
+                        Contact name is required.
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 30px;"
+                [class.error]="complaintForm.get('problemDescription')?.invalid && complaintForm.get('problemDescription')?.touched">
+                <label>Problem Description</label>
+                <textarea formControlName="problemDescription" class="form-control" rows="4"
+                    placeholder="Briefly describe the issue..."></textarea>
+                <div class="error-message"
+                    *ngIf="complaintForm.get('problemDescription')?.invalid && complaintForm.get('problemDescription')?.touched"
+                    style="display: block;">
+                    Please provide a detailed description (min 10 characters).
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 40px;">
+                <label>Address / Location</label>
+                <textarea formControlName="address" class="form-control" rows="2"
+                    style="background: #f8fafc; color: #64748b;"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" routerLink="/home">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="background: #6366f1; padding: 12px 40px;"
+                    [disabled]="isSubmitting">
+                    {{ isSubmitting ? 'Submitting...' : 'Submit Case' }}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Success Screen -->
+    <div class="card" *ngIf="isSuccess" style="max-width: 600px; text-align: center; padding: 60px;">
+        <div
+            style="width: 80px; height: 80px; background: #ecfdf5; color: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px;">
+            <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+        <h2 style="color: #1a1a2e; margin-bottom: 15px;">Case Registered!</h2>
+        <p style="color: #64748b; margin-bottom: 40px;">We've received your request. Our team will look into it
+            shortly.</p>
+
+        <div style="background: #f8fafc; padding: 25px; border-radius: 16px; margin-bottom: 40px; text-align: left;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                <span style="color: #64748b; font-weight: 600;">Reference ID</span>
+                <span style="font-weight: 800; color: #6366f1;">{{ successRefId }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span style="color: #64748b; font-weight: 600;">Est. Resolution</span>
+                <span style="font-weight: 700; color: #10b981;">{{ successEstTime }}</span>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <a routerLink="/complaint-status" class="btn btn-primary">Track Status</a>
+            <button class="btn btn-secondary" (click)="resetForm()">New Complaint</button>
+        </div>
+    </div>
+</div>

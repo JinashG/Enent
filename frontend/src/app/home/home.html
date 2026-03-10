@@ -1,0 +1,168 @@
+<!-- Landing Version for Logged out users -->
+<ng-container *ngIf="!isLoggedIn">
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="container">
+            <h1>Welcome to Enent</h1>
+            <p>Experience the future of utility management. Smart billing, instant payments, and real-time insights for
+                your home and business.</p>
+            <div class="hero-buttons">
+                <a routerLink="/login" class="hero-btn primary">Login to Portal</a>
+                <a routerLink="/register" class="hero-btn secondary">New User? Register</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="features" id="features">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path
+                        d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+                </svg>
+            </div>
+            <h3>Smart Billing</h3>
+            <p>View usage history, predict future bills, and manage multiple connections from a single dashboard.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path
+                        d="M12 2L2 12h3v8h6v-6h2v6h6v-8h3L12 2zm0 2.84L19.5 12h-1.5v6h-2v-6h-4v6h-2v-6H4.5L12 4.84z" />
+                </svg>
+            </div>
+            <h3>Instant Payments</h3>
+            <p>Pay your bills instantly with our secure payment gateway. No more waiting in lines or late fees.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path
+                        d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z" />
+                </svg>
+            </div>
+            <h3>24/7 Support</h3>
+            <p>Register complaints and track their status in real-time. We are here to help you around the clock.</p>
+        </div>
+    </div>
+</ng-container>
+
+<!-- Dashboard Version for Logged in users -->
+<div class="page-content" *ngIf="isLoggedIn && activeConsumer">
+    <!-- Glass Header Section -->
+    <div class="glass-header">
+        <h1 class="page-title" style="margin-bottom: 15px; font-size: 32px;">Welcome back, <span
+                style="color: #4a90d9;">{{ currentUser?.fullName }}</span></h1>
+        <p style="color: #64748b; font-weight: 500; font-size: 16px; margin-bottom: 10px;">Manage your utility
+            connections and payments in one place.</p>
+
+        <div class="connection-pill"
+            style="margin-top: 25px; display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.9); padding: 14px 28px; border-radius: 50px; gap: 18px; border: 1px solid rgba(74, 144, 217, 0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.02); flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <svg width="18" height="18" fill="#4a90d9" viewBox="0 0 16 16">
+                    <path
+                        d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5 5 5z" />
+                </svg>
+                <span style="font-weight: 700; color: #1e293b; font-size: 15px;">{{ activeConsumer.consumerNo }}</span>
+            </div>
+            <div style="width: 1px; height: 18px; background: rgba(0,0,0,0.2);"></div>
+            <span style="color: #475569; font-size: 14px; font-weight: 500;">{{ activeConsumer.address }}</span>
+        </div>
+    </div>
+
+    <!-- Latest Bill Summary -->
+    <div class="card bill-summary-card" *ngIf="latestBill"
+        style="padding: 40px; margin-bottom: 50px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 40px; border-left: 6px solid #4a90d9;">
+        <div style="display: flex; gap: 60px; flex-wrap: wrap;">
+            <div class="detail-item">
+                <label
+                    style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 8px; display: block;">Billing
+                    Period</label>
+                <p class="metric-value" style="font-size: 22px; font-weight: 700; color: #1e293b;">{{
+                    latestBill.billingPeriod }}</p>
+            </div>
+            <div class="detail-item">
+                <label>Due Date</label>
+                <p class="metric-value" style="font-size: 20px; color: #1e293b;">{{ latestBill.dueDate | date }}</p>
+            </div>
+            <div class="detail-item">
+                <label>Amount Due</label>
+                <p class="metric-value" style="font-size: 24px; color: #ef4444;">₹{{ latestBill.totalAmount |
+                    number:'1.2-2' }}</p>
+            </div>
+        </div>
+        <a routerLink="/pay-bill" class="btn btn-primary" style="padding: 15px 40px; font-size: 16px;">Pay Now</a>
+    </div>
+
+    <div class="card bill-summary-card" *ngIf="!latestBill"
+        style="padding: 40px; margin-bottom: 50px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 40px; border-left: 6px solid #10b981;">
+        <div style="display: flex; gap: 60px; flex-wrap: wrap;">
+            <div class="detail-item">
+                <label
+                    style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 8px; display: block;">Billing
+                    Period</label>
+                <p class="metric-value" style="font-size: 22px; font-weight: 700; color: #1e293b;">No Dues</p>
+            </div>
+            <div class="detail-item">
+                <label>Due Date</label>
+                <p class="metric-value" style="font-size: 20px; color: #1e293b;">-</p>
+            </div>
+            <div class="detail-item">
+                <label>Amount Due</label>
+                <p class="metric-value" style="font-size: 24px; color: #10b981;">₹0.00</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 style="font-size: 22px; font-weight: 800; color: #1a1a2e; margin-bottom: 25px; padding-left: 5px;">Quick Actions
+    </h2>
+    <div class="dashboard-grid">
+        <a routerLink="/pay-bill" class="dashboard-card">
+            <div class="dashboard-card-icon purple">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                    <path
+                        d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm2-1a1 1 0 0 0-1 1v1h14V4a1 1 0 0 0-1-1H2zm13 4H1v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7z" />
+                    <path d="M2 10a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-1z" />
+                </svg>
+            </div>
+            <h3>Pay Bill</h3>
+            <p>Fast and secure bill clearance</p>
+        </a>
+
+        <a routerLink="/bill-history" class="dashboard-card">
+            <div class="dashboard-card-icon blue">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z" />
+                    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z" />
+                </svg>
+            </div>
+            <h3>Bill History</h3>
+            <p>View usage and payment logs</p>
+        </a>
+
+        <a routerLink="/register-complaint" class="dashboard-card">
+            <div class="dashboard-card-icon orange">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                    <path
+                        d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z" />
+                    <path
+                        d="M7 5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zM7 8.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zM7 11.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1z" />
+                </svg>
+            </div>
+            <h3>Register Case</h3>
+            <p>Raise a service request or complaint</p>
+        </a>
+
+        <a routerLink="/complaint-status" class="dashboard-card">
+            <div class="dashboard-card-icon green">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                    <path
+                        d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z" />
+                </svg>
+            </div>
+            <h3>Track Status</h3>
+            <p>Monitor your active requests</p>
+        </a>
+    </div>
+</div>

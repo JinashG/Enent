@@ -1,0 +1,64 @@
+<div class="page-content">
+    <!-- Glass Header Section -->
+    <div class="glass-header">
+        <h1 class="page-title" style="margin-bottom: 8px;">My Account Profile</h1>
+        <p style="color: #64748b; font-weight: 500;">Manage your personal information and account settings.</p>
+    </div>
+
+    <div id="profileContainer" *ngIf="user">
+        <div class="profile-layout">
+            <div class="profile-card hero">
+                <div class="profile-avatar">{{ getInitials() }}</div>
+                <h2 style="margin-bottom: 5px;">{{ user.fullName }}</h2>
+                <span class="user-type-badge">{{ user.userType || 'Standard User' }}</span>
+
+                <div class="profile-meta">
+                    <span><strong>Email:</strong> {{ user.email }}</span>
+                    <span><strong>Phone:</strong> {{ user.mobile || '+91-XXXXXXXXXX' }}</span>
+                    <span><strong>Customer ID:</strong> {{ user.customerId }}</span>
+                </div>
+            </div>
+
+            <div class="profile-details">
+                <!-- User Stats -->
+                <div class="metrics-grid" style="margin-bottom: 0;">
+                    <div class="metric-card blue">
+                        <span class="metric-label">Properties</span>
+                        <span class="metric-value">{{ consumers.length }}</span>
+                    </div>
+                    <div class="metric-card purple">
+                        <span class="metric-label">Lifetime Paid</span>
+                        <span class="metric-value">₹{{ (totalSpent / 1000) | number:'1.0-0' }}K+</span>
+                    </div>
+                    <div class="metric-card orange">
+                        <span class="metric-label">Active Issues</span>
+                        <span class="metric-value">{{ activeComplaintsCount }}</span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Linked Properties</h3>
+                    <div class="consumer-list-simple">
+                        <div class="consumer-pill" *ngFor="let c of consumers">
+                            <span class="c-no">{{ c.consumerNo }}</span>
+                            <span class="c-type">{{ c.consumerType }}</span>
+                            <span style="font-size: 11px; color: #64748b;">{{ c.address.split(',')[0] }}</span>
+                        </div>
+                    </div>
+                    <p *ngIf="consumers.length === 0" style="color: #64748b; font-size: 14px;">No properties linked.</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Account Security</h3>
+                    <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Protect your account by regularly
+                        updating your credentials.</p>
+                    <button class="btn btn-outline" (click)="changePassword()">Change Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="!user" style="text-align: center; padding: 100px;">
+        <p style="color: #64748b; font-weight: 600;">Loading Profile Strategy...</p>
+    </div>
+</div>

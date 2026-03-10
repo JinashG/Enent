@@ -1,0 +1,109 @@
+<div class="page-content">
+    <!-- Glass Header Section -->
+    <div class="glass-header">
+        <h1 class="page-title" style="margin-bottom: 8px;">Bill History</h1>
+        <p style="color: #64748b; font-weight: 500;">Review your energy usage trends and payment history.</p>
+    </div>
+
+    <!-- Metrics Dashboard -->
+    <div class="metrics-grid">
+        <div class="metric-card blue">
+            <span class="metric-label">Total Bills</span>
+            <span class="metric-value">{{ totalBillsCount }}</span>
+            <span class="metric-trend trend-up">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                    <path
+                        d="M7.247 4.86l-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592c.86 0 1.32-1.012.753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z" />
+                </svg>
+                Overall
+            </span>
+        </div>
+        <div class="metric-card purple">
+            <span class="metric-label">Total Paid (Overall)</span>
+            <span class="metric-value">₹{{ totalPaidAmount | number:'1.2-2' }}</span>
+            <span class="metric-trend trend-up">Lifetime</span>
+        </div>
+        <div class="metric-card green">
+            <span class="metric-label">Average Monthly Bill</span>
+            <span class="metric-value">₹{{ averageMonthlyBill | number:'1.2-2' }}</span>
+            <span class="metric-trend">Last {{ bills.length < 12 ? bills.length : 12 }} Months</span>
+        </div>
+        <div class="metric-card orange">
+            <span class="metric-label">Outstanding</span>
+            <span class="metric-value">₹{{ outstandingAmount | number:'1.2-2' }}</span>
+            <span class="metric-trend trend-down">Due Now</span>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div
+        style="display: flex; gap: 20px; align-items: center; margin-bottom: 30px; background: rgba(255, 255, 255, 0.7); padding: 15px 25px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <label style="font-weight: 600; color: #475569; font-size: 14px; margin: 0;">View History For:</label>
+            <select [ngModel]="selectedPeriod" (ngModelChange)="onPeriodChange($event)"
+                style="padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: white; color: #1e293b; font-weight: 600; outline: none; cursor: pointer;">
+                <option value="6">Last 6 Months</option>
+                <option value="12">Last 12 Months</option>
+                <option value="24">Last 24 Months</option>
+                <option value="all">All Time</option>
+            </select>
+        </div>
+        <div style="width: 1px; height: 30px; background: #cbd5e1; margin: 0 5px;"></div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <label style="font-weight: 600; color: #475569; font-size: 14px; margin: 0;">Status Filter:</label>
+            <select [ngModel]="selectedStatus" (ngModelChange)="onStatusChange($event)"
+                style="padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: white; color: #1e293b; font-weight: 600; outline: none; cursor: pointer;">
+                <option value="all">All Statuses</option>
+                <option value="Paid">Paid</option>
+                <option value="Unpaid">Unpaid</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="table-container" style="margin: 0; border: none;">
+            <table class="refined-table" *ngIf="filteredBills.length > 0">
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Period</th>
+                        <th>Bill Date</th>
+                        <th>Due Date</th>
+                        <th style="text-align: right;">Amount</th>
+                        <th style="text-align: center;">Status</th>
+                        <th>Payment Date</th>
+                        <th style="text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let bill of filteredBills">
+                        <td style="font-family: monospace;">{{ bill.billId }}</td>
+                        <td><strong>{{ bill.billingPeriod }}</strong></td>
+                        <td>{{ bill.billDate | date:'mediumDate' }}</td>
+                        <td>{{ bill.dueDate | date:'mediumDate' }}</td>
+                        <td style="text-align: right; font-weight: 600;">₹{{ bill.totalAmount | number:'1.2-2' }}</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge"
+                                [ngClass]="{'paid': bill.status === 'Paid', 'unpaid': bill.status === 'Unpaid'}">
+                                {{ bill.status }}
+                            </span>
+                        </td>
+                        <td>{{ bill.paymentDate ? (bill.paymentDate | date:'mediumDate') : '-' }}</td>
+                        <td style="text-align: center;">
+                            <button *ngIf="bill.status === 'Unpaid'" routerLink="/pay-bill"
+                                class="btn btn-primary btn-sm">Pay</button>
+                            <a *ngIf="bill.status === 'Paid'" href="javascript:void(0)"
+                                style="color: #4a90d9; font-weight: 600; text-decoration: none;">Receipt</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-table-state" *ngIf="filteredBills.length === 0" style="padding: 60px; text-align: center;">
+            <div class="empty-icon">📂</div>
+            <h3>No History Found</h3>
+            <p>No billing records found for the selected criteria and property.</p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,364 @@
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="brand-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 16h2v2h-2zm0-6h2v4h-2z" />
+            </svg>
+        </div>
+        <span style="font-weight: 700; color: #1a1a2e;">Enent Admin</span>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-item" [class.active]="activeTab === 'overview'" (click)="switchTab('overview')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+            </svg>
+            Dashboard Overview
+        </div>
+        <div class="menu-item" [class.active]="activeTab === 'complaints'" (click)="switchTab('complaints')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+            </svg>
+            Manage Complaints
+        </div>
+        <div class="menu-item" [class.active]="activeTab === 'bills'" (click)="switchTab('bills')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path
+                    d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+            </svg>
+            Generate Bill
+        </div>
+        <div class="menu-item" [class.active]="activeTab === 'unpaid'" (click)="switchTab('unpaid')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path
+                    d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+            </svg>
+            Pending Dues
+        </div>
+    </div>
+    <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-full" (click)="logout()">Logout</button>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <div class="header-bar">
+        <h2 id="pageTitle">System Overview</h2>
+        <div class="admin-profile">
+            <div class="avatar">AD</div>
+            <div>
+                <div style="font-weight: 600;">System Admin</div>
+                <div style="font-size: 12px; color: #888;">Administrator</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overview Section -->
+    <div id="dashboard-overview" class="dashboard-section active" *ngIf="activeTab === 'overview'">
+        <!-- Glass Hero Section -->
+        <div class="glass-header"
+            style="margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 class="page-title" style="margin-bottom: 8px;">System Overview</h1>
+                <p style="color: #64748b; font-weight: 500;">Welcome back, Administrator. Here's a summary of the
+                    portal's health today.</p>
+            </div>
+            <div style="text-align: right;">
+                <div id="lastUpdateTime" style="font-size: 12px; color: #94a3b8; font-weight: 600;">Last synced:
+                    {{ lastSyncTime | date:'shortTime' }}</div>
+                <button class="btn btn-secondary btn-sm" style="margin-top: 10px;" (click)="refreshData()">Refresh
+                    Data</button>
+            </div>
+        </div>
+
+        <!-- Primary Metrics (Operational) -->
+        <h4
+            style="color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; font-weight: 800;">
+            Operational Vitality</h4>
+        <div class="metrics-grid" id="adminMetricsGrid">
+
+            <div class="metric-card blue" (click)="switchTab('consumers')">
+                <span class="metric-label">Total Consumers</span>
+                <span class="metric-value">{{ totalConsumers }}</span>
+                <span class="metric-trend trend-up">Active DB Items</span>
+            </div>
+
+            <div class="metric-card purple" (click)="switchTab('revenue')">
+                <span class="metric-label">Total Revenue</span>
+                <span class="metric-value">₹{{ (totalRevenue / 1000) | number:'1.0-0' }}K+</span>
+                <span class="metric-trend trend-up">Lifetime Paid</span>
+            </div>
+
+            <div class="metric-card orange" (click)="switchTab('unpaid')">
+                <span class="metric-label">Unpaid Bills</span>
+                <span class="metric-value">{{ unpaidBillsCount }}</span>
+                <span class="metric-trend trend-down">Dues Pending</span>
+            </div>
+
+            <div class="metric-card green" (click)="switchTab('complaints')">
+                <span class="metric-label">Active Complaints</span>
+                <span class="metric-value">{{ pendingComplaintsCount }}</span>
+                <span class="metric-trend">Needs Attention</span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Consumers Section -->
+    <div id="dashboard-consumers" class="dashboard-section active" *ngIf="activeTab === 'consumers'">
+        <div class="glass-header" style="margin-bottom: 30px;">
+            <h1 class="page-title" style="margin-bottom: 8px;">Consumer Directory</h1>
+            <p style="color: #64748b; font-weight: 500;">Complete list of all registered utility connections in the
+                system.</p>
+        </div>
+
+        <div class="bills-container">
+            <div class="bills-header">
+                <h2>All Consumers</h2>
+            </div>
+            <table class="bills-table">
+                <thead>
+                    <tr>
+                        <th>Consumer No</th>
+                        <th>Connection Type</th>
+                        <th>Property Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let c of allConsumers">
+                        <td style="font-weight: 600;">{{ c.consumerNo }}</td>
+                        <td>{{ c.consumerType }}</td>
+                        <td>{{ c.address }}</td>
+                    </tr>
+                    <tr *ngIf="allConsumers.length === 0">
+                        <td colspan="3" style="text-align: center; color: #888;">No consumers registered.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Revenue Section -->
+    <div id="dashboard-revenue" class="dashboard-section active" *ngIf="activeTab === 'revenue'">
+        <div class="glass-header" style="margin-bottom: 30px;">
+            <h1 class="page-title" style="margin-bottom: 8px;">Revenue History</h1>
+            <p style="color: #64748b; font-weight: 500;">Log of all successfully paid utility bills contributing to
+                total revenue.</p>
+        </div>
+
+        <div class="bills-container">
+            <div class="bills-header">
+                <h2>Paid Invoices</h2>
+            </div>
+            <table class="bills-table">
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Consumer No</th>
+                        <th>Billing Cycle</th>
+                        <th>Payment Date</th>
+                        <th>Amount Paid</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let b of paidBills">
+                        <td style="font-weight: 600;">{{ b.billId }}</td>
+                        <td>{{ b.consumerNo }}</td>
+                        <td>{{ b.billingPeriod }}</td>
+                        <td>{{ b.dueDate | date:'mediumDate' }}</td>
+                        <td class="bill-amount">₹{{ b.totalAmount }}</td>
+                        <td>
+                            <span class="bill-status paid">
+                                Paid
+                            </span>
+                        </td>
+                    </tr>
+                    <tr *ngIf="paidBills.length === 0">
+                        <td colspan="6" style="text-align: center; color: #888;">No revenue logged yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Compliants Section -->
+    <div id="dashboard-complaints" class="dashboard-section active" *ngIf="activeTab === 'complaints'">
+        <div class="glass-header" style="margin-bottom: 30px;">
+            <h1 class="page-title" style="margin-bottom: 8px;">Manage Complaints</h1>
+            <p style="color: #64748b; font-weight: 500;">Review system-wide complaints and update service fulfillment.
+            </p>
+        </div>
+
+        <div class="bills-container">
+            <div class="bills-header">
+                <h2>All Complaints Log</h2>
+            </div>
+            <table class="bills-table">
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Consumer No</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Current Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let c of complaints">
+                        <td style="font-weight: 600;">{{ c.complaintId }}</td>
+                        <td>{{ c.consumerNo }}</td>
+                        <td>{{ c.complaintType }}</td>
+                        <td>{{ c.problemDescription }}</td>
+                        <td>
+                            <span class="complaint-status"
+                                [ngClass]="{'pending': c.status === 'Open' || c.status === 'Pending', 'in-progress': c.status === 'In Progress' || c.status === 'Processing', 'resolved': c.status === 'Resolved' || c.status === 'Solved'}">
+                                {{ c.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <select #statusSelect (change)="updateComplaintStatus(c.id, statusSelect.value)"
+                                style="padding: 4px; border-radius: 4px; font-size: 13px;">
+                                <option value="" disabled selected>Update Status</option>
+                                <option value="Pending">Mark Pending</option>
+                                <option value="Processing">Mark Processing</option>
+                                <option value="Resolved">Mark Solved</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr *ngIf="complaints.length === 0">
+                        <td colspan="6" style="text-align: center; color: #888;">No complaints filed in the system.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Bills Generator Section -->
+    <div id="dashboard-bills" class="dashboard-section active" *ngIf="activeTab === 'bills'">
+        <div class="glass-header" style="margin-bottom: 30px;">
+            <h1 class="page-title" style="margin-bottom: 8px;">Generate Assigned Bill</h1>
+            <p style="color: #64748b; font-weight: 500;">Select a user profile and manually push a new invoice to their
+                connected dashboard.</p>
+        </div>
+
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <div class="success-banner" *ngIf="billMessage && billMessage.includes('success')"
+                style="margin-bottom: 20px;">
+                <svg>
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                </svg>
+                <p>{{ billMessage }}</p>
+            </div>
+            <div class="error-message" *ngIf="billMessage && !billMessage.includes('success')"
+                style="display: block; margin-bottom: 20px; font-size: 14px;">
+                {{ billMessage }}
+            </div>
+
+            <form [formGroup]="billForm" (ngSubmit)="onGenerateBill()">
+                <div class="form-row">
+                    <div class="form-group"
+                        [ngClass]="{'error': billForm.get('userId')?.invalid && billForm.get('userId')?.touched}">
+                        <label>Target User <span class="required">*</span></label>
+                        <select formControlName="userId">
+                            <option value="" disabled selected>Select an Accounts</option>
+                            <option *ngFor="let u of users" [value]="u.id">{{ u.fullName }} ({{ u.email }})</option>
+                        </select>
+                        <div class="error-message">Must select a user.</div>
+                    </div>
+
+                    <div class="form-group"
+                        [ngClass]="{'error': billForm.get('consumerNo')?.invalid && billForm.get('consumerNo')?.touched}">
+                        <label>Target Connection <span class="required">*</span></label>
+                        <select formControlName="consumerNo" [attr.disabled]="consumers.length === 0 ? true : null">
+                            <option value="" disabled selected>Select linked connection...</option>
+                            <option *ngFor="let c of consumers" [value]="c.consumerNo">{{ c.consumerNo }} ({{
+                                c.consumerType }})</option>
+                        </select>
+                        <div class="error-message" *ngIf="consumers.length > 0">Must select a consumer number.</div>
+                        <div class="error-message" *ngIf="consumers.length === 0 && billForm.get('userId')?.value">No
+                            active consumers linked to user.</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group"
+                        [ngClass]="{'error': billForm.get('amount')?.invalid && billForm.get('amount')?.touched}">
+                        <label>Bill Amount (₹) <span class="required">*</span></label>
+                        <input type="number" formControlName="amount" placeholder="e.g. 1500" min="1">
+                        <div class="error-message">Valid numeric amount required.</div>
+                    </div>
+
+                    <div class="form-group"
+                        [ngClass]="{'error': billForm.get('billingPeriod')?.invalid && billForm.get('billingPeriod')?.touched}">
+                        <label>Billing Period (MM/YYYY) <span class="required">*</span></label>
+                        <input type="text" formControlName="billingPeriod" placeholder="03/2026">
+                        <div class="error-message">Required exact MM/YYYY format.</div>
+                    </div>
+                </div>
+
+                <div class="form-group"
+                    [ngClass]="{'error': billForm.get('dueDate')?.invalid && billForm.get('dueDate')?.touched}">
+                    <label>Due Date <span class="required">*</span></label>
+                    <input type="date" formControlName="dueDate">
+                    <div class="error-message">Select a valid due date.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full"
+                    [disabled]="isSubmittingBill || billForm.invalid || consumers.length === 0"
+                    style="margin-top: 20px;">
+                    <span *ngIf="!isSubmittingBill">Push Statement to User</span>
+                    <span *ngIf="isSubmittingBill">Processing...</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Pending Bills Section -->
+    <div id="dashboard-unpaid" class="dashboard-section active" *ngIf="activeTab === 'unpaid'">
+        <div class="glass-header" style="margin-bottom: 30px;">
+            <h1 class="page-title" style="margin-bottom: 8px;">Pending Dues Log</h1>
+            <p style="color: #64748b; font-weight: 500;">Review system-wide unpaid bills and track overdue payments.</p>
+        </div>
+
+        <div class="bills-container">
+            <div class="bills-header">
+                <h2>All Unpaid Bills</h2>
+            </div>
+            <table class="bills-table">
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Consumer No</th>
+                        <th>Billing Cycle</th>
+                        <th>Due Date</th>
+                        <th>Amount Due</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let b of unpaidBills">
+                        <td style="font-weight: 600;">{{ b.billId }}</td>
+                        <td>{{ b.consumerNo }}</td>
+                        <td>{{ b.billingPeriod }}</td>
+                        <td>{{ b.dueDate | date:'mediumDate' }}</td>
+                        <td class="bill-amount">₹{{ b.totalAmount }}</td>
+                        <td>
+                            <span class="bill-status unpaid">
+                                Unpaid
+                            </span>
+                        </td>
+                    </tr>
+                    <tr *ngIf="unpaidBills.length === 0">
+                        <td colspan="6" style="text-align: center; color: #888;">No pending bills found in the system.
+                            Everything is paid up!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

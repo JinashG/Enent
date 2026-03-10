@@ -1,0 +1,80 @@
+<div class="page-content">
+    <!-- Glass Header Section -->
+    <div class="glass-header">
+        <h1 class="page-title" style="margin-bottom: 8px;">Complaint Status</h1>
+        <p style="color: #64748b; font-weight: 500;">Track the progress of your submitted service requests.</p>
+    </div>
+
+    <!-- Metrics Dashboard -->
+    <div class="metrics-grid">
+        <div class="metric-card blue">
+            <span class="metric-label">Total Requests</span>
+            <span class="metric-value">{{ totalComplaints }}</span>
+        </div>
+        <div class="metric-card orange">
+            <span class="metric-label">Processing / Pending</span>
+            <span class="metric-value">{{ activeComplaints }}</span>
+        </div>
+        <div class="metric-card green">
+            <span class="metric-label">Solved</span>
+            <span class="metric-value">{{ resolvedComplaints }}</span>
+        </div>
+    </div>
+
+    <!-- Complaints List -->
+    <div style="display: flex; flex-direction: column; gap: 20px;" *ngIf="complaints.length > 0">
+        <div class="card complaint-card" *ngFor="let c of complaints">
+            <div class="complaint-header"
+                style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px;">
+                <div>
+                    <h3 style="margin: 0 0 5px 0; color: #1e293b; font-size: 16px;">{{ c.category }}</h3>
+                    <div style="font-size: 13px; color: #64748b;">
+                        Ref: <span style="font-family: monospace; font-weight: 600; color: #475569;">{{ c.complaintId
+                            }}</span> &bull;
+                        Submitted via Web
+                    </div>
+                </div>
+                <span class="status-badge" [ngClass]="{
+                  'resolved': c.status === 'Resolved' || c.status === 'Solved',
+                  'in-progress': c.status === 'In Progress' || c.status === 'Progress' || c.status === 'Processing',
+                  'pending': c.status === 'Pending'
+              }">
+                    {{ c.status === 'Resolved' ? 'Solved' : (c.status === 'In Progress' || c.status === 'Progress' ?
+                    'Processing' : c.status) }}
+                </span>
+            </div>
+
+            <div style="margin-bottom: 15px; color: #475569; font-size: 14px; line-height: 1.5;">
+                <strong>Description:</strong> {{ c.problemDescription }}
+            </div>
+
+            <div class="timeline"
+                style="background: #f8fafc; padding: 15px; border-radius: 8px; font-size: 13px; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: #64748b; font-weight: 600;">Registered On:</span>
+                    <span>{{ c.createdAt ? (c.createdAt | date:'mediumDate') : '-' }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;"
+                    *ngIf="c.status === 'Resolved' || c.status === 'Solved'">
+                    <span style="color: #64748b; font-weight: 600;">Solved On:</span>
+                    <span style="color: #10b981; font-weight: 600;">{{ c.resolvedAt ? (c.resolvedAt | date:'mediumDate')
+                        : 'Recently' }}</span>
+                </div>
+            </div>
+
+            <!-- Resolution Remarks -->
+            <div *ngIf="(c.status === 'Resolved' || c.status === 'Solved') && c.resolutionRemarks"
+                style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 12px 15px; border-radius: 4px; font-size: 13px; color: #065f46;">
+                <strong>Resolution:</strong> {{ c.resolutionRemarks }}
+            </div>
+        </div>
+    </div>
+
+    <div class="empty-table-state" *ngIf="complaints.length === 0" style="padding: 60px; text-align: center;">
+        <div class="empty-icon">📂</div>
+        <h3>No Complaints Found</h3>
+        <p>You haven't registered any complaints for this connection.</p>
+        <br>
+        <a routerLink="/register-complaint" class="btn btn-primary">Register New Case</a>
+    </div>
+</div>

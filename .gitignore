@@ -1,0 +1,25 @@
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Node / Frontend 
+node_modules/
+dist/
+.angular/
+
+# Java / Backend
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# Databases
+data/
+*.mv.db
+*.trace.db
+
+# OS
+.DS_Store
+Thumbs.db

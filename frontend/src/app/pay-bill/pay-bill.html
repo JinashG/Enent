@@ -1,0 +1,260 @@
+<div class="page-content">
+    <!-- Glass Header Section -->
+    <div class="glass-header">
+        <h1 class="page-title" style="margin-bottom: 8px;">Pay Bill</h1>
+        <p style="color: #64748b; font-weight: 500;">Clear your outstanding dues securely with easy payment options.
+        </p>
+    </div>
+
+    <!-- Metrics Dashboard -->
+    <div class="metrics-grid">
+        <div class="metric-card orange">
+            <span class="metric-label">Total Outstanding</span>
+            <span class="metric-value">₹{{ totalOutstanding | number:'1.2-2' }}</span>
+            <span class="metric-trend trend-down">Dues</span>
+        </div>
+        <div class="metric-card blue">
+            <span class="metric-label">Selected for Payment</span>
+            <span class="metric-value">₹{{ selectedAmount | number:'1.2-2' }}</span>
+            <span class="metric-trend trend-up">{{ selectedBillIds.size }} Bills Selected</span>
+        </div>
+        <div class="metric-card purple">
+            <span class="metric-label">Next Due Date</span>
+            <span class="metric-value" style="font-size: 22px;">{{ nextDueDate ? (nextDueDate | date:'MMM d, yyyy') :
+                '-' }}</span>
+            <span class="metric-trend">Upcoming</span>
+        </div>
+    </div>
+
+    <!-- Bill Selection Card -->
+    <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 30px;">
+        <div class="card-header"
+            style="padding: 24px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; background: white;">
+            <div>
+                <h2 style="font-size: 18px; font-weight: 700; color: #1a1a2e; margin: 0;">Outstanding Bills</h2>
+                <div style="font-size: 13px; color: #64748b; font-weight: 500;">Select bills to pay</div>
+            </div>
+            <button class="btn btn-outline btn-sm" (click)="showManualBillForm = !showManualBillForm">
+                + Create Custom Bill
+            </button>
+        </div>
+
+        <div *ngIf="showManualBillForm"
+            style="padding: 20px 24px; background: white; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+            <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 16px; font-weight: 700; color: #1e293b;">Create
+                Custom Bill</h3>
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                <!-- ID / Bill No (Readonly/Auto-generated) -->
+                <div>
+                    <label
+                        style="display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px;">Bill
+                        No (Auto-Generated)</label>
+                    <input type="text" [value]="tempManualBillId" readonly
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #f8fafc; color: #475569; font-family: monospace;">
+                </div>
+                <!-- Amount -->
+                <div>
+                    <label
+                        style="display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px;">Bill
+                        Amount (₹)</label>
+                    <input type="number" [(ngModel)]="manualBillAmount" placeholder="0.00"
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 600; color: #1e293b;">
+                </div>
+                <!-- Billing Date -->
+                <div>
+                    <label
+                        style="display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px;">Billing
+                        Date</label>
+                    <input type="date" [(ngModel)]="manualBillingDate" [max]="todayStr"
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; color: #1e293b;">
+                </div>
+                <!-- Service Address (Readonly) -->
+                <div>
+                    <label
+                        style="display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px;">Service
+                        Address</label>
+                    <input type="text" [value]="consumerAddress" readonly title="{{consumerAddress}}"
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #f8fafc; color: #475569; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn btn-outline" (click)="showManualBillForm = false"
+                    style="padding: 10px 20px;">Cancel</button>
+                <button class="btn btn-primary" (click)="createManualBill()"
+                    [disabled]="manualBillAmount <= 0 || !manualBillingDate" style="padding: 10px 25px;">
+                    Save Custom Bill
+                </button>
+            </div>
+        </div>
+
+        <div class="table-container" style="margin: 0; border: none;">
+            <table class="refined-table" *ngIf="unpaidBills.length > 0">
+                <thead>
+                    <tr>
+                        <th style="width: 60px; text-align: center;">
+                            <input type="checkbox" [checked]="isAllSelected()" (change)="toggleAll($event)"
+                                style="width: 18px; height: 18px; cursor: pointer;">
+                        </th>
+                        <th>Bill ID</th>
+                        <th>Period</th>
+                        <th>Due Date</th>
+                        <th style="text-align: right;">Amount</th>
+                        <th style="text-align: center;">Status</th>
+                        <th style="text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let bill of unpaidBills" [class.selected]="selectedBillIds.has(bill.id!)">
+                        <td style="text-align: center;">
+                            <input type="checkbox" [checked]="selectedBillIds.has(bill.id!)"
+                                (change)="toggleSelection(bill.id)" style="width: 18px; height: 18px; cursor: pointer;">
+                        </td>
+                        <td style="font-family: monospace;">{{ bill.billId }}</td>
+                        <td><strong>{{ bill.billingPeriod }}</strong></td>
+                        <td>{{ bill.dueDate | date:'mediumDate' }}</td>
+                        <td style="text-align: right; color: #ef4444; font-weight: 600;">₹{{ bill.totalAmount |
+                            number:'1.2-2' }}</td>
+                        <td style="text-align: center;">
+                            <span class="status-badge unpaid">Unpaid</span>
+                        </td>
+                        <td style="text-align: center;">
+                            <button class="btn btn-outline btn-sm" (click)="toggleSelection(bill.id)">
+                                {{ selectedBillIds.has(bill.id!) ? 'Deselect' : 'Select' }}
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-table-state" *ngIf="unpaidBills.length === 0" style="padding: 60px; text-align: center;">
+            <div class="empty-icon">🎉</div>
+            <h3 style="margin-bottom: 15px;">All Clear!</h3>
+            <p>No outstanding bills found for this connection. You are all caught up.</p>
+        </div>
+    </div>
+
+    <!-- Checkout Summary Card -->
+    <div class="card" *ngIf="selectedAmount > 0" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 280px;">
+                <h3 style="margin-bottom: 15px; font-size: 16px; font-weight: 700; color: #1e293b;">Select Payment
+                    Method</h3>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button *ngFor="let method of paymentMethods" [class.active]="selectedPaymentMethod === method"
+                        (click)="setPaymentMethod(method)" [ngStyle]="{
+                            'padding': '10px 20px', 
+                            'border-radius': '8px',
+                            'cursor': 'pointer',
+                            'font-weight': '600',
+                            'transition': 'all 0.2s',
+                            'border': selectedPaymentMethod === method ? '2px solid #10b981' : '1px solid #cbd5e1',
+                            'background': selectedPaymentMethod === method ? '#ecfdf5' : 'white',
+                            'color': selectedPaymentMethod === method ? '#065f46' : '#475569'
+                        }">
+                        <span>{{ method }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <div style="flex: 1; min-width: 250px; text-align: right;">
+                <div style="color: #64748b; font-size: 14px; font-weight: 600; margin-bottom: 5px;">Total Payable</div>
+                <div style="font-size: 32px; font-weight: 800; color: #1e293b; margin-bottom: 20px;">
+                    ₹{{ selectedAmount | number:'1.2-2' }}
+                </div>
+                <button *ngIf="!showPaymentGateway" class="btn btn-primary"
+                    style="width: 100%; max-width: 200px; padding: 15px;" (click)="showPaymentGateway = true"
+                    [disabled]="isProcessing || paymentSuccess">
+                    Proceed to Pay
+                </button>
+            </div>
+        </div>
+
+        <!-- Mock Payment Gateway -->
+        <div *ngIf="showPaymentGateway" style="margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 25px;">
+            <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 16px; font-weight: 700; color: #1e293b;">Secure
+                Payment Gateway - {{ selectedPaymentMethod }}</h3>
+
+            <div *ngIf="selectedPaymentMethod === 'Card' || selectedPaymentMethod === 'Net Banking' || selectedPaymentMethod === 'Wallet' || selectedPaymentMethod === 'UPI'"
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                <div *ngIf="selectedPaymentMethod === 'Card'">
+                    <label
+                        style="display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px;">Card
+                        Number</label>
+                    <input type="text" placeholder="XXXX XXXX XXXX XXXX"
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                </div>
+                <div *ngIf="selectedPaymentMethod === 'Card'">
+                    <label
+                        style="display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px;">Expiry
+                        / CVV</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="MM/YY"
+                            style="width: 50%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                        <input type="password" placeholder="***"
+                            style="width: 50%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                    </div>
+                </div>
+                <div *ngIf="selectedPaymentMethod === 'Card'">
+                    <label
+                        style="display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px;">Cardholder
+                        Name</label>
+                    <input type="text" placeholder="John Doe"
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                </div>
+
+                <div *ngIf="selectedPaymentMethod === 'UPI'">
+                    <label
+                        style="display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px;">UPI
+                        ID</label>
+                    <input type="text" placeholder="username@bank"
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                </div>
+
+                <div *ngIf="selectedPaymentMethod === 'Net Banking'">
+                    <label
+                        style="display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px;">Bank
+                        Name</label>
+                    <select
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: white;">
+                        <option>State Bank of India</option>
+                        <option>HDFC Bank</option>
+                        <option>ICICI Bank</option>
+                        <option>Axis Bank</option>
+                    </select>
+                </div>
+
+                <div *ngIf="selectedPaymentMethod === 'Wallet'">
+                    <label
+                        style="display: block; font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 6px;">Wallet
+                        Provider</label>
+                    <select
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: white;">
+                        <option>Amazon Pay</option>
+                        <option>PayTM</option>
+                        <option>PhonePe</option>
+                    </select>
+                </div>
+            </div>
+
+            <div *ngIf="paymentSuccess"
+                style="background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                    <path
+                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+                </svg>
+                <div style="font-weight: 600;">Payment Successful (Simulated)! Redirecting...</div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button *ngIf="!paymentSuccess" class="btn btn-outline" (click)="showPaymentGateway = false"
+                    style="padding: 12px 25px;">Cancel</button>
+                <button class="btn btn-primary" (click)="payBills()" [disabled]="isProcessing || paymentSuccess"
+                    style="padding: 12px 35px; background: #10b981; border-color: #10b981;">
+                    {{ isProcessing ? 'Processing Securely...' : 'Confirm Payment ₹' + (selectedAmount | number:'1.2-2')
+                    }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

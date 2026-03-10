@@ -1,0 +1,105 @@
+<!-- Out for Logged-Out / Public Pages -->
+<nav class="landing-nav" [ngClass]="{'dark': currentRoute === '/login' || currentRoute === '/register'}"
+  *ngIf="(!isLoggedIn || (currentUser && currentUser.userType === 'admin')) && currentRoute !== '/admin-dashboard'">
+  <a routerLink="/" class="brand">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="white">
+      <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+    </svg>
+    Enent
+  </a>
+  <div class="nav-links">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+    <ng-container *ngIf="!isLoggedIn">
+      <a routerLink="/register">Register</a>
+      <a routerLink="/login" class="btn-login" routerLinkActive="active">Login</a>
+    </ng-container>
+    <ng-container *ngIf="isLoggedIn && currentUser?.userType === 'admin'">
+      <a routerLink="/admin-dashboard" class="btn-login" routerLinkActive="active">Admin Dashboard</a>
+      <a href="javascript:void(0)" (click)="logout()">Logout</a>
+    </ng-container>
+  </div>
+</nav>
+
+<!-- Global Nav for Logged-In Consumers -->
+<nav class="navbar global-nav" *ngIf="isLoggedIn && currentUser && currentUser.userType !== 'admin'">
+  <div class="navbar-content">
+    <div class="navbar-brand">
+      <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+        </svg>
+      </div>
+      <span>Enent Portal</span>
+    </div>
+
+    <div class="navbar-menu">
+      <a routerLink="/home" [class.active]="currentRoute === '/home' || currentRoute === '/'">Home</a>
+      <a routerLink="/pay-bill" [class.active]="currentRoute === '/pay-bill'">Pay Bill</a>
+      <a routerLink="/bill-history" [class.active]="currentRoute === '/bill-history'">History</a>
+      <a routerLink="/register-complaint" [class.active]="currentRoute === '/register-complaint'">Complaint</a>
+      <a routerLink="/complaint-status" [class.active]="currentRoute === '/complaint-status'">Status</a>
+      <a routerLink="/profile" [class.active]="currentRoute === '/profile'">Profile</a>
+    </div>
+
+    <div class="navbar-right">
+      <div class="header-selector" *ngIf="consumers.length > 0">
+        <label>Connection:</label>
+        <select (change)="onConsumerChange($event)">
+          <option *ngFor="let c of consumers" [value]="c.consumerNo"
+            [selected]="activeConsumer?.consumerNo === c.consumerNo">
+            {{ c.consumerNo }} ({{ c.consumerType }})
+          </option>
+        </select>
+      </div>
+      <div class="header-selector no-consumers" *ngIf="consumers.length === 0">
+        No Consumer Linked
+      </div>
+
+      <div class="navbar-user">
+        <span>{{ currentUser.fullName }}</span>
+        <button (click)="logout()" class="logout-link"
+          style="background: none; border: none; font: inherit; cursor: pointer; color: inherit; padding: 0;">Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="main-body">
+  <router-outlet></router-outlet>
+</main>
+
+<!-- Footer -->
+<footer class="footer global-footer">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <div class="brand-logo" style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="white">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+        </svg>
+        <span style="font-size: 24px; font-weight: 700;">Enent</span>
+      </div>
+      <p>Empowering consumers with smart utility solutions. Efficient, Transparent, and Reliable.</p>
+    </div>
+    <div class="footer-links">
+      <h3 style="margin-bottom: 20px;">Quick Links</h3>
+      <ul style="list-style: none; padding: 0;">
+        <li><a routerLink="/home" style="color: #94A3B8; text-decoration: none;">Dashboard</a></li>
+        <li><a routerLink="/pay-bill" style="color: #94A3B8; text-decoration: none;">Pay Bill</a></li>
+        <li><a routerLink="/register-complaint" style="color: #94A3B8; text-decoration: none;">Register Complaint</a>
+        </li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h3 style="margin-bottom: 20px;">Support</h3>
+      <ul style="list-style: none; padding: 0;">
+        <li><a href="#" style="color: #94A3B8; text-decoration: none;">Help Center</a></li>
+        <li><a href="#" style="color: #94A3B8; text-decoration: none;">Privacy Policy</a></li>
+        <li><a href="#" style="color: #94A3B8; text-decoration: none;">Terms of Use</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom"
+    style="margin-top: 40px; text-align: center; color: #64748B; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+    <p>&copy; 2026 Enent Utility Services. All rights reserved.</p>
+  </div>
+</footer>

@@ -1,0 +1,16 @@
+# MySQL Configuration
+mysql.driver=com.mysql.cj.jdbc.Driver
+mysql.url=jdbc:mysql://localhost:3306/enent_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
+mysql.user=root
+mysql.password=your_password_here
+
+# Derby Configuration
+derby.driver=org.apache.derby.jdbc.EmbeddedDriver
+derby.url=jdbc:derby:enentDB;create=true
+
+# Connection Pool Settings (Optional - for production)
+pool.initialSize=5
+pool.maxActive=20
+pool.maxIdle=10
+pool.minIdle=5
+pool.maxWait=30000
